@@ -1,3 +1,4 @@
+# Aura Netlify Configuration v1.1
 [build]
   publish = "public"
   command = "npm install --production"
