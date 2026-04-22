@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura · Staff Redemption</title>
+    <link rel="stylesheet" href="css/aura.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: oklch(10% 0 0);
+        }
+
+        .redeem-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .code-input-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin: 2rem 0;
+        }
+
+        .char-input {
+            height: 60px;
+            font-size: 1.5rem;
+            text-align: center;
+            text-transform: uppercase;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+        }
+
+        .success-state {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .success-circle {
+            width: 80px;
+            height: 80px;
+            background: var(--aura-success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            box-shadow: 0 0 30px oklch(75% 0.15 150 / 0.3);
+        }
+    </style>
+</head>
+<body class="fade-in">
+    <div class="aura-card redeem-card">
+        <div id="input-state">
+            <div class="logo" style="margin-bottom: 2rem;">AURA<span>.</span></div>
+            <h2 style="margin-bottom: 0.5rem;">Staff Redemption</h2>
+            <p style="color: var(--aura-muted); font-size: 0.875rem;">Enter the 8-character guest code</p>
+            
+            <div class="field" style="margin-top: 2rem; text-align: left;">
+                <label class="stat-label">Code</label>
+                <input type="text" id="raw-code" class="input-field char-input" maxlength="8" placeholder="XXXX-XXXX" style="letter-spacing: 0.2em;">
+            </div>
+
+            <div class="field" style="margin-top: 1rem; text-align: left;">
+                <label class="stat-label">Bill Amount (Optional)</label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--aura-muted);">£</span>
+                    <input type="number" id="bill-amount" class="input-field" placeholder="0.00" style="padding-left: 2rem;">
+                </div>
+            </div>
+
+            <p id="error-msg" style="color: oklch(70% 0.18 20); font-size: 0.875rem; margin-top: 1rem; display: none;"></p>
+
+            <button class="btn btn-primary" style="width: 100%; margin-top: 2rem;" onclick="processRedemption()">Verify & Apply</button>
+        </div>
+
+        <div id="success-state" class="success-state">
+            <div class="success-circle">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--aura-black)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <h2 style="margin-bottom: 0.5rem;">Discount Applied</h2>
+            <p id="success-detail" style="color: var(--aura-muted); margin-bottom: 2rem;"></p>
+            <button class="btn btn-ghost" style="width: 100%;" onclick="resetForm()">Next Guest</button>
+        </div>
+    </div>
+
+    <script>
+        async function processRedemption() {
+            const code = document.getElementById('raw-code').value.trim();
+            const bill_amount = parseFloat(document.getElementById('bill-amount').value);
+            const errorEl = document.getElementById('error-msg');
+            const inputState = document.getElementById('input-state');
+            const successState = document.getElementById('success-state');
+            const detailEl = document.getElementById('success-detail');
+
+            errorEl.style.display = 'none';
+
+            if (code.length !== 8) {
+                errorEl.textContent = 'Please enter the full 8-character code';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            try {
+                const res = await fetch('/redeem', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest' // For CSRF check in server.js
+                    },
+                    body: JSON.stringify({ 
+                        code, 
+                        bill_amount: isNaN(bill_amount) ? undefined : bill_amount 
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Redemption failed');
+
+                const discount = data.discount_type === 'percent' 
+                    ? data.discount_value + '%' 
+                    : '£' + data.discount_value;
+                
+                detailEl.innerHTML = `Successfully applied <strong>${discount}</strong> discount.<br>${data.discount_applied ? 'Saved guest £' + data.discount_applied : ''}`;
+                
+                inputState.style.display = 'none';
+                successState.style.display = 'block';
+            } catch (err) {
+                errorEl.textContent = err.message;
+                errorEl.style.display = 'block';
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('raw-code').value = '';
+            document.getElementById('bill-amount').value = '';
+            document.getElementById('input-state').style.display = 'block';
+            document.getElementById('success-state').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

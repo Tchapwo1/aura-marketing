@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura · Dashboard</title>
+    <link rel="stylesheet" href="css/aura.css">
+    <style>
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--aura-black);
+            border-right: 1px solid var(--aura-border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 3rem;
+            background: radial-gradient(circle at top right, oklch(25% 0.05 260 / 0.3) 0%, var(--aura-black) 100%);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            color: var(--aura-muted);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--aura-white);
+            background: var(--aura-surface);
+        }
+
+        .nav-item.active {
+            border-left: 2px solid var(--aura-accent);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--aura-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            line-height: 1;
+        }
+
+        .campaign-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--aura-border);
+        }
+
+        .campaign-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 100px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active { background: oklch(75% 0.15 150 / 0.1); color: var(--aura-success); }
+        .status-paused { background: oklch(45% 0.01 260 / 0.1); color: var(--aura-muted); }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body class="fade-in">
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo" style="margin-bottom: 3rem;">AURA<span>.</span></div>
+            <nav style="flex: 1;">
+                <a href="#" class="nav-item active">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"></path></svg>
+                    Campaigns
+                </a>
+                <a href="#" class="nav-item">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    Redemptions
+                </a>
+            </nav>
+            <div style="border-top: 1px solid var(--aura-border); padding-top: 2rem;">
+                <p id="user-display" style="font-size: 0.875rem; color: var(--aura-white); margin-bottom: 0.5rem;"></p>
+                <button class="btn btn-ghost" style="width: 100%;" onclick="logout()">Sign Out</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem;">
+                <div>
+                    <h1 style="font-size: 2.5rem;">Command Center</h1>
+                    <p style="color: var(--aura-muted)">Performance overview for <span id="restaurant-name-title" style="color: var(--aura-white)">...</span></p>
+                </div>
+                <button class="btn btn-primary" onclick="openCreateModal()">+ Create Campaign</button>
+            </header>
+
+            <div class="bento-grid">
+                <!-- Metrics -->
+                <div class="aura-card bento-item">
+                    <p class="stat-label">Total Revenue</p>
+                    <p class="stat-value" id="stat-revenue">£0</p>
+                    <p style="font-size: 0.75rem; color: var(--aura-success); margin-top: 0.5rem;">↑ Real-time</p>
+                </div>
+                <div class="aura-card bento-item">
+                    <p class="stat-label">Total Scans</p>
+                    <p class="stat-value" id="stat-scans">0</p>
+                </div>
+                <div class="aura-card bento-item">
+                    <p class="stat-label">Redemptions</p>
+                    <p class="stat-value" id="stat-redemptions">0</p>
+                </div>
+                <div class="aura-card bento-item">
+                    <p class="stat-label">Active Campaigns</p>
+                    <p class="stat-value" id="stat-campaigns">0</p>
+                </div>
+
+                <!-- Main Activity -->
+                <div class="aura-card bento-large">
+                    <h3 style="margin-bottom: 1.5rem;">Recent Campaigns</h3>
+                    <div id="campaign-list">
+                        <!-- Polled data -->
+                        <p style="color: var(--aura-muted)">Loading your campaigns...</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions / Tips -->
+                <div class="aura-card bento-item">
+                    <h4 style="margin-bottom: 1rem;">Daily Pro Tip</h4>
+                    <p style="font-size: 0.875rem; color: var(--aura-muted)">Try a "Happy Hour" fixed discount to boost midweek afternoon traffic.</p>
+                </div>
+                <div class="aura-card bento-item">
+                    <h4 style="margin-bottom: 1rem;">System Health</h4>
+                    <p style="font-size: 0.875rem; color: var(--aura-success);">● All systems operational</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Modal -->
+    <div class="modal-overlay" id="create-modal">
+        <div class="aura-card modal-content">
+            <h2 style="margin-bottom: 2rem;">New Campaign</h2>
+            <div class="field" style="margin-bottom: 1rem;">
+                <label class="stat-label">Campaign Name</label>
+                <input type="text" id="c-name" class="input-field" placeholder="Summer Lunch Special">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                <div>
+                    <label class="stat-label">Discount Type</label>
+                    <select id="c-type" class="input-field" style="appearance: none;">
+                        <option value="percent">Percentage (%)</option>
+                        <option value="fixed">Fixed (£)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="stat-label">Value</label>
+                    <input type="number" id="c-value" class="input-field" placeholder="10">
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button class="btn btn-ghost" onclick="closeCreateModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createCampaign()">Launch Campaign</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR View Modal -->
+    <div class="modal-overlay" id="qr-modal">
+        <div class="aura-card modal-content" style="text-align: center;">
+            <h2 id="qr-title" style="margin-bottom: 1.5rem;">QR Code</h2>
+            <div style="background: white; padding: 1.5rem; display: inline-block; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                <img id="qr-image" src="" alt="Campaign QR Code" style="width: 200px; height: 200px; display: block;">
+            </div>
+            <p style="color: var(--aura-muted); font-size: 0.875rem; margin-bottom: 2rem;">Place this QR code on menus or tables for guests to scan.</p>
+            <button class="btn btn-primary" style="width: 100%;" onclick="closeQrModal()">Done</button>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

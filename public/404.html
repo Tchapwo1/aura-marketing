@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura · 404 Not Found</title>
+    <link rel="stylesheet" href="/css/aura.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: oklch(10% 0 0);
+            text-align: center;
+        }
+        .error-card {
+            max-width: 440px;
+            padding: 4rem 2rem;
+        }
+        h1 {
+            font-size: 6rem;
+            font-family: 'Outfit', sans-serif;
+            color: var(--aura-accent);
+            line-height: 1;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body class="fade-in">
+    <div class="aura-card error-card">
+        <h1>404</h1>
+        <h2 style="margin-bottom: 1rem;">Lost in the Aura?</h2>
+        <p style="color: var(--aura-muted); margin-bottom: 2.5rem;">The page you're looking for doesn't exist or has been shifted during the restructuring.</p>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <a href="/" class="btn btn-primary">Return to Command Center</a>
+            <a href="/redeem.html" class="btn btn-ghost">Staff Portal</a>
+        </div>
+    </div>
+</body>
+</html>

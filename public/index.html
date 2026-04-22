@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura · Premium Restaurant Marketing</title>
+    <link rel="stylesheet" href="css/aura.css">
+    <style>
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            background: radial-gradient(circle at center, oklch(25% 0.05 260 / 0.5) 0%, var(--aura-black) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: var(--aura-accent);
+            filter: blur(150px);
+            opacity: 0.1;
+            border-radius: 50%;
+            z-index: 0;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            line-height: 1;
+            z-index: 1;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--aura-muted);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+            z-index: 1;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 2rem;
+            z-index: 1;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--aura-muted);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--aura-white);
+            border-bottom: 2px solid var(--aura-accent);
+        }
+
+        .form-panel {
+            display: none;
+        }
+
+        .form-panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .error-msg {
+            background: oklch(40% 0.15 20 / 0.2);
+            border: 1px solid oklch(40% 0.15 20);
+            color: oklch(80% 0.15 20);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar glass">
+        <div class="logo">AURA<span>.</span></div>
+        <div class="nav-links">
+            <button class="btn btn-ghost" onclick="scrollToAuth()">Launch App</button>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="hero-glow"></div>
+            <div class="fade-in">
+                <h1>Elevate your<br><span>loyalty.</span></h1>
+                <p>Premium QR-powered marketing for independent restaurants. Turn every guest visit into a lifetime relationship.</p>
+                
+                <div class="aura-card auth-card" id="auth-section">
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+                        <button class="tab-btn" onclick="switchTab('register')">Create Account</button>
+                    </div>
+
+                    <!-- Login Panel -->
+                    <div id="panel-login" class="form-panel active">
+                        <div class="error-msg" id="login-error"></div>
+                        <div class="field" style="margin-bottom: 1rem; text-align: left;">
+                            <label style="display:block; font-size: 0.75rem; color: var(--aura-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Email</label>
+                            <input type="email" id="login-email" class="input-field" placeholder="owner@restaurant.com">
+                        </div>
+                        <div class="field" style="margin-bottom: 1.5rem; text-align: left;">
+                            <label style="display:block; font-size: 0.75rem; color: var(--aura-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Password</label>
+                            <input type="password" id="login-pass" class="input-field" placeholder="••••••••">
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="doLogin()">Enter Dashboard</button>
+                    </div>
+
+                    <!-- Register Panel -->
+                    <div id="panel-register" class="form-panel">
+                        <div class="error-msg" id="register-error"></div>
+                        <div class="field" style="margin-bottom: 1rem; text-align: left;">
+                            <label style="display:block; font-size: 0.75rem; color: var(--aura-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Restaurant Name</label>
+                            <input type="text" id="reg-name" class="input-field" placeholder="The Golden Grill">
+                        </div>
+                        <div class="field" style="margin-bottom: 1rem; text-align: left;">
+                            <label style="display:block; font-size: 0.75rem; color: var(--aura-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Email</label>
+                            <input type="email" id="reg-email" class="input-field" placeholder="contact@restaurant.com">
+                        </div>
+                        <div class="field" style="margin-bottom: 1.5rem; text-align: left;">
+                            <label style="display:block; font-size: 0.75rem; color: var(--aura-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Password</label>
+                            <input type="password" id="reg-pass" class="input-field" placeholder="8+ characters">
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="doRegister()">Get Started</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function switchTab(name) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('panel-' + name).classList.add('active');
+        }
+
+        function scrollToAuth() {
+            document.getElementById('auth-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function doLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-pass').value;
+            const errorEl = document.getElementById('login-error');
+            
+            errorEl.style.display = 'none';
+
+            try {
+                const res = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Login failed');
+                
+                localStorage.setItem('aura_token', data.token);
+                localStorage.setItem('aura_user', JSON.stringify(data.user));
+                window.location.href = '/dashboard.html';
+            } catch (err) {
+                errorEl.textContent = err.message;
+                errorEl.style.display = 'block';
+            }
+        }
+
+        async function doRegister() {
+            const restaurant_name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-pass').value;
+            const errorEl = document.getElementById('register-error');
+            
+            errorEl.style.display = 'none';
+
+            try {
+                const res = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, restaurant_name })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Registration failed');
+                
+                localStorage.setItem('aura_token', data.token);
+                localStorage.setItem('aura_user', JSON.stringify(data.user));
+                window.location.href = '/dashboard.html';
+            } catch (err) {
+                errorEl.textContent = err.message;
+                errorEl.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

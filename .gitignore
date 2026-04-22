@@ -1,0 +1,14 @@
+# Dependency directories
+node_modules/
+dist/
+
+# Security
+.env
+.env.local
+
+# Build outputs
+.netlify/
+
+# System files
+.DS_Store
+Thumbs.db
